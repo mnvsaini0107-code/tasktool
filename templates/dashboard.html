@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard – TaskFlow</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+
+<!-- ── Navbar ──────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="10" fill="#6366f1"/>
+      <path d="M12 20l6 6 10-12" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    TaskFlow
+  </div>
+  <div class="nav-right">
+    <span class="nav-user">👤 {{ username }}</span>
+    <div id="ws-status" class="ws-badge ws-connecting">● Connecting…</div>
+    <button class="btn btn-ghost" id="logout-btn">Logout</button>
+  </div>
+</nav>
+
+<!-- ── Notification Toast ──────────────────────────────── -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- ── Main Layout ─────────────────────────────────────── -->
+<main class="main-container">
+
+  <!-- Analytics Strip -->
+  <section class="analytics-strip" id="analytics-strip">
+    <div class="stat-card">
+      <div class="stat-value" id="s-total">–</div>
+      <div class="stat-label">Total Tasks</div>
+    </div>
+    <div class="stat-card completed">
+      <div class="stat-value" id="s-completed">–</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card pending">
+      <div class="stat-value" id="s-pending">–</div>
+      <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-card inprog">
+      <div class="stat-value" id="s-inprog">–</div>
+      <div class="stat-label">In Progress</div>
+    </div>
+    <div class="stat-card pct">
+      <div class="stat-value" id="s-pct">–</div>
+      <div class="stat-label">Completion %</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </section>
+
+  <!-- Two-column layout -->
+  <div class="content-grid">
+
+    <!-- Add Task Panel -->
+    <aside class="add-panel">
+      <h2>Add New Task</h2>
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="t-title" placeholder="Task title…"/>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="t-desc" rows="3" placeholder="Optional details…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Priority</label>
+          <select id="t-priority">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="t-status">
+            <option value="pending" selected>Pending</option>
+            <option value="in_progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="add-task-btn">＋ Add Task</button>
+    </aside>
+
+    <!-- Task List Panel -->
+    <section class="task-panel">
+      <div class="task-panel-header">
+        <h2>My Tasks</h2>
+        <div class="filters">
+          <select id="filter-status">
+            <option value="">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="in_progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+          <select id="filter-priority">
+            <option value="">All Priority</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div id="task-list" class="task-list">
+        <div class="empty-state">Loading tasks…</div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- Edit Modal -->
+<div id="edit-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <h3>Edit Task</h3>
+    <input type="hidden" id="edit-id"/>
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="edit-title"/>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="edit-desc" rows="3"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="edit-priority">
+          <option value="low">🟢 Low</option>
+          <option value="medium">🟡 Medium</option>
+          <option value="high">🔴 High</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="edit-status">
+          <option value="pending">Pending</option>
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost"    id="cancel-edit">Cancel</button>
+      <button class="btn btn-primary"  id="save-edit">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>
